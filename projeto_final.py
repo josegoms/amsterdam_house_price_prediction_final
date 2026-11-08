@@ -17,6 +17,14 @@ class Plataforma:
         self.media_area = 0
         self.media_comodos = 0
         self.media_preco_m2 = 0
+        self.maior_preco = None
+        self.menor_preco = None
+        self.maior_area = None
+        self.menor_area = None
+        self.maior_comodos = None
+        self.menor_comodos = None
+        self.maior_m2 = None
+        self.menor_m2 = None
 
     def adicionar_anuncio(self, endereco, codigo_postal, preco, area, comodos, lon, lat):
         anuncio = Anuncio(endereco, codigo_postal, preco, area, comodos, lon, lat)
@@ -61,6 +69,30 @@ class Plataforma:
             self.media_area = total_area / self.anuncios_validos
             self.media_comodos = total_comodos / self.anuncios_validos
             self.media_preco_m2 = total_m2 / self.anuncios_validos
+
+    def maior_menor(self):
+
+        for anuncio in self.anuncios:
+
+            #Calcular maiores
+            if anuncio.preco and anuncio.preco > self.maior_preco:
+                self.maior_preco = anuncio.preco
+            if anuncio.area and anuncio.area > self.maior_area:
+                self.maior_area = anuncio.area
+            if anuncio.comodos and anuncio.comodos > self.maior_comodos:
+                self.maior_comodos = anuncio.comodos
+            if anuncio.m2 and anuncio.m2 > self.maior_m2:
+                self.maior_m2 = anuncio.m2
+
+            #Calcular menores
+            if anuncio.preco and (self.menor_preco is None or anuncio.preco < self.menor_preco):
+                self.menor_preco = anuncio.preco
+            if anuncio.area and (self.menor_area is None or anuncio.area < self.menor_area):
+                self.menor_area = anuncio.area
+            if anuncio.comodos and (self.menor_comodos is None or anuncio.comodos < self.menor_comodos):
+                self.menor_comodos = anuncio.comodos
+            if anuncio.m2 and (self.menor_m2 is None or anuncio.m2 < self.menor_m2):
+                self.menor_m2 = anuncio.m2
 
 class Anuncio:
         
