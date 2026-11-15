@@ -93,6 +93,19 @@ class Plataforma:
                 self.menor_comodos = anuncio.comodos
             if anuncio.m2 and (self.menor_m2 is None or anuncio.m2 < self.menor_m2):
                 self.menor_m2 = anuncio.m2
+    def ordenar(self, criterio_1, ordem_1, criterio_2, ordem_2):
+
+        ordenada = []
+        if ordem_1 == "asc":
+            if ordem_2 == "asc":
+                ordenada = sorted(self.anuncios, key=lambda x: (x[criterio_1] is None, x[criterio_1], x[criterio_2] is None, x[criterio_2]))
+            else:
+                ordenada = sorted(self.anuncios, key=lambda x: (x[criterio_1] is None, x[criterio_1], x[criterio_2] is None, -x[criterio_2]))
+        else:
+            if ordem_2 == "asc":
+                ordenada = sorted(self.anuncios,  key=lambda x: (x[criterio_1] is None, -x[criterio_1], x[criterio_2] is None, x[criterio_2]))
+            else:
+                ordenada = sorted(self.anuncios, key=lambda x: (x[criterio_1] is None, -x[criterio_1], x[criterio_2] is None, -x[criterio_2]))
 
 class Anuncio:
         
