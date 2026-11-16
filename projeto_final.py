@@ -107,6 +107,92 @@ class Plataforma:
             else:
                 ordenada = sorted(self.anuncios, key=lambda x: (x[criterio_1] is None, -x[criterio_1], x[criterio_2] is None, -x[criterio_2]))
 
+    def quantificar(self):
+
+            # Quantidade de anúncios por número de cômodos
+        qua_comodos = {}
+        qua_cp = {}
+
+        for linha in self.anuncios:
+
+            if linha["Comodos"]:
+                if linha["Comodos"] in qua_comodos:
+                    qua_comodos[linha["Comodos"]] += 1
+                else:
+                    qua_comodos[linha["Comodos"]] = 1
+            if linha["codigo_postal"]:
+                if linha["codigo_postal"] in qua_cp:
+                    qua_cp[linha["codigo_postal"]] += 1
+                else:
+                    qua_cp[linha["codigo_postal"]] = 1
+
+    def filtrar_cp(self):
+
+        #Sentinela
+        sent = True
+
+        #Filtrar os dados por zip
+        while sent:
+
+            filtro = input("Digite o código postal que deseja filtrar: ")
+
+            if filtro:
+                sent = False
+
+        filtrado_zip = []
+
+        for linha in self.anuncios:
+            if linha["codigo_postal"]:
+                if linha["codigo_postal"] == filtro:
+                    filtrado_zip.append(linha)
+                    
+    def filtrar_preco(self):
+
+        #Sentinela
+        sent = True
+
+        #Filtrar dados por price
+        while sent:
+            try:
+                max_preco = int(input("Digite o preço máximo que deseja filtrar: "))
+                min_preco = int(input("Digite o preço mínimo que deseja filtrar: "))
+            except ValueError:
+                print("Por favor, digite valores numéricos válidos.")
+            else:
+                if max_preco >= min_preco:
+                    sent = False
+
+        filtrado_preco = []
+
+        for linha in self.anuncios:
+            if linha["preco"]:
+                if min_preco <= linha["preco"] <= max_preco:
+                    filtrado_preco.append(linha)
+
+    def filtrar_area(self):
+
+        #Sentinela
+        sent = True
+
+        #Filtrar dados por area
+        while sent:
+
+            try:
+                max_area = int(input("Digite a área máxima (Area) que deseja filtrar: "))
+                min_area = int(input("Digite a área mínima (Area) que deseja filtrar: "))
+            except ValueError:
+                print("Por favor, digite valores numéricos válidos.")
+            else:
+                if max_area >= min_area:
+                    sent = False
+
+        filtrado_area = []
+
+        for linha in self.anuncios:
+            if linha["area"]:
+                if min_area <= linha["area"] <= max_area:
+                    filtrado_area.append(linha)
+
 class Anuncio:
         
     #Construtor
