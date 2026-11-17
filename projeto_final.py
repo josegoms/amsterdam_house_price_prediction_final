@@ -25,6 +25,12 @@ class Plataforma:
         self.menor_comodos = None
         self.maior_m2 = None
         self.menor_m2 = None
+        self.ausente_preco = 0
+        self.ausente_codigo_postal = 0
+        self.ausente_area = 0
+        self.ausente_comodos = 0
+        self.ausente_lon = 0
+        self.ausente_lat = 0
 
     def adicionar_anuncio(self, endereco, codigo_postal, preco, area, comodos, lon, lat):
         anuncio = Anuncio(endereco, codigo_postal, preco, area, comodos, lon, lat)
@@ -38,6 +44,19 @@ class Plataforma:
         for anuncio in self.anuncios:
             self.anuncios_lidos += 1
 
+            if not anuncio.preco:
+                self.ausente_preco += 1
+            if not anuncio.codigo_postal:
+                self.ausente_codigo_postal += 1
+            if not anuncio.area:
+                self.ausente_area += 1
+            if not anuncio.comodos:
+                self.ausente_comodos += 1
+            if not anuncio.lon:
+                self.ausente_lon += 1
+            if not anuncio.lat:
+                self.ausente_lat += 1
+
             if anuncio.preco and anuncio.codigo_postal and anuncio.comodos and anuncio.lon and anuncio.lat:
                 self.anuncios_validos += 1
 
@@ -45,6 +64,7 @@ class Plataforma:
                     self.anuncios_ausentes += 1
             else:
                 self.anuncios_invalidos += 1
+                
     def calcular_medias(self):
 
         #Calcular totais
@@ -93,25 +113,32 @@ class Plataforma:
                 self.menor_comodos = anuncio.comodos
             if anuncio.m2 and (self.menor_m2 is None or anuncio.m2 < self.menor_m2):
                 self.menor_m2 = anuncio.m2
-    def ordenar(self, criterio_1, ordem_1, criterio_2, ordem_2):
+
+    def ordenar(self, criterio_1, ordem_1, criterio_2, ordem_2, criterio_3, ordem_3):
 
         ordenada = []
         if ordem_1 == "asc":
             if ordem_2 == "asc":
-                ordenada = sorted(self.anuncios, key=lambda x: (x[criterio_1] is None, x[criterio_1], x[criterio_2] is None, x[criterio_2]))
+                if ordem_3 == "asc":
+                    ordenada = sorted(self.anuncios, key=lambda x: (x[criterio_1] is None, x[criterio_1], x[criterio_2] is None, x[criterio_2], x[criterio_3] is None, x[criterio_3]))
+                else:
+                    ordenada = sorted(self.anuncios, key=lambda x: (x[criterio_1] is None, x[criterio_1], x[criterio_2] is None, x[criterio_2], x[criterio_3] is None, -x[criterio_3]))
             else:
-                ordenada = sorted(self.anuncios, key=lambda x: (x[criterio_1] is None, x[criterio_1], x[criterio_2] is None, -x[criterio_2]))
+                if ordem_3 == "asc":
+                    ordenada = sorted(self.anuncios, key=lambda x: (x[criterio_1] is None, x[criterio_1], x[criterio_2] is None, -x[criterio_2], x[criterio_3] is None, x[criterio_3]))
+                else:
+                    ordenada = sorted(self.anuncios, key=lambda x: (x[criterio_1] is None, x[criterio_1], x[criterio_2] is None, -x[criterio_2], x[criterio_3] is None, -x[criterio_3]))
         else:
             if ordem_2 == "asc":
-                ordenada = sorted(self.anuncios,  key=lambda x: (x[criterio_1] is None, -x[criterio_1], x[criterio_2] is None, x[criterio_2]))
+                ordenada = sorted(self.anuncios,  key=lambda x: (x[criterio_1] is None, -x[criterio_1], x[criterio_2] is None, x[criterio_2], x[criterio_3] is None, x[criterio_3]))
             else:
-                ordenada = sorted(self.anuncios, key=lambda x: (x[criterio_1] is None, -x[criterio_1], x[criterio_2] is None, -x[criterio_2]))
+                ordenada = sorted(self.anuncios, key=lambda x: (x[criterio_1] is None, -x[criterio_1], x[criterio_2] is None, -x[criterio_2], x[criterio_3] is None, -x[criterio_3] ))
 
     def quantificar(self):
 
-            # Quantidade de anúncios por número de cômodos
-        qua_comodos = {}
-        qua_cp = {}
+        # Quantidade de anúncios por número de cômodos
+        qua_comodos = ()
+        qua_cp = ()
 
         for linha in self.anuncios:
 
@@ -120,11 +147,13 @@ class Plataforma:
                     qua_comodos[linha["Comodos"]] += 1
                 else:
                     qua_comodos[linha["Comodos"]] = 1
+
             if linha["codigo_postal"]:
                 if linha["codigo_postal"] in qua_cp:
                     qua_cp[linha["codigo_postal"]] += 1
                 else:
                     qua_cp[linha["codigo_postal"]] = 1
+
 
     def filtrar_cp(self):
 
@@ -178,8 +207,8 @@ class Plataforma:
         while sent:
 
             try:
-                max_area = int(input("Digite a área máxima (Area) que deseja filtrar: "))
-                min_area = int(input("Digite a área mínima (Area) que deseja filtrar: "))
+                max_area = int(input("Digite a área máxima que deseja filtrar: "))
+                min_area = int(input("Digite a área mínima que deseja filtrar: "))
             except ValueError:
                 print("Por favor, digite valores numéricos válidos.")
             else:
@@ -192,6 +221,79 @@ class Plataforma:
             if linha["area"]:
                 if min_area <= linha["area"] <= max_area:
                     filtrado_area.append(linha)
+
+    def filtrar_comodos(self):
+
+        #Sentinela
+        sent = True
+
+        #Filtrar dados por room
+        while sent:
+
+            try:
+                max_comodos = int(input("Digite o número máximo de cômodos que deseja filtrar: "))
+                min_comodos = int(input("Digite o número mínimo de cômodos que deseja filtrar: "))
+            except ValueError:
+                print("Por favor, digite valores numéricos válidos.")
+            else:
+                if max_comodos >= min_comodos:
+                    sent = False
+
+        filtrado_comodos = []
+    
+        for linha in self.anuncios:
+            if linha["comodos"]:
+                if min_comodos <= linha["comodos"] <= max_comodos:
+                    filtrado_comodos.append(linha)
+
+    def filtrar_long(self):
+
+        #Sentinela
+        sent = True
+
+        #Filtrar dados por longitude
+        while sent:
+
+            try:
+                max_long = float(input("Digite a longitude máxima que deseja filtrar: "))
+                min_long = float(input("Digite a longitude mínima que deseja filtrar: "))
+            except ValueError:
+                print("Por favor, digite valores numéricos válidos.")
+            else:
+                if max_long >= min_long:
+                    sent = False
+
+        filtrado_long = []
+
+        for linha in self.anuncios:
+            if linha["lon"]:
+                if min_long <= float(linha["lon"]) <= max_long:
+                    filtrado_long.append(linha)
+
+    def filtrar_lat(self):
+
+        #Sentinela
+        sent = True
+    
+        #Filtrar dados por latitude
+        while sent:
+        
+            try:
+                max_lat = float(input("Digite a latitude máxima (Lat) que deseja filtrar: "))
+                min_lat = float(input("Digite a latitude mínima (Lat) que deseja filtrar: "))
+            except ValueError:
+                print("Por favor, digite valores numéricos válidos.")
+            else:
+                if max_lat >= min_lat:
+                    sent = False
+    
+        filtrado_lat = []
+    
+        for linha in self.anuncios:
+            if linha["lat"]:
+                if min_lat <= float(linha["lat"]) <= max_lat:
+                    filtrado_lat.append(linha)
+
 
 class Anuncio:
         
