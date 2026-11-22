@@ -3,6 +3,7 @@
 #Usa dados da tabela? Método. Se não, função.
 
 import csv
+import math
 
 class Plataforma:
 
@@ -137,23 +138,67 @@ class Plataforma:
     def quantificar(self):
 
         # Quantidade de anúncios por número de cômodos
-        qua_comodos = ()
-        qua_cp = ()
+        qua_comodos = {}
+        qua_cp = {}
 
         for linha in self.anuncios:
-
-            if linha["Comodos"]:
-                if linha["Comodos"] in qua_comodos:
-                    qua_comodos[linha["Comodos"]] += 1
+            if linha["comodos"]:
+                if linha["comodos"] not in qua_comodos:
+                    qua_comodos[linha["comodos"]] = {"total": 1, "valor": linha["preco"], "area": linha["area"]}
                 else:
-                    qua_comodos[linha["Comodos"]] = 1
-
+                    qua_comodos[linha["comodos"]]["total"] += 1
+                    qua_comodos[linha["comodos"]]["valor"] += linha["preco"]
+                    qua_comodos[linha["comodos"]]["area"] += linha["area"]
             if linha["codigo_postal"]:
-                if linha["codigo_postal"] in qua_cp:
-                    qua_cp[linha["codigo_postal"]] += 1
+                if linha["codigo_postal"] not in qua_cp:
+                    qua_cp[linha["codigo_postal"]] = {"total": 1, "valor": linha["preco"], "area": linha["area"]}
                 else:
-                    qua_cp[linha["codigo_postal"]] = 1
+                    qua_cp[linha["codigo_postal"]]["total"] += 1
+                    qua_cp[linha["codigo_postal"]]["valor"] += linha["preco"]
+                    qua_cp[linha["codigo_postal"]]["area"] += linha["area"]
 
+        for linha in qua_comodos:
+            qua_comodos[linha]["preco_medio"] = qua_comodos[linha]["valor"] / qua_comodos[linha]["total"]
+            qua_comodos[linha]["area_media"] = qua_comodos[linha]["area"] / qua_comodos[linha]["total"]
+
+        for linha in qua_cp:
+            qua_cp[linha]["preco_medio"] = qua_cp[linha]["valor"] / qua_cp[linha]["total"]
+            qua_cp[linha]["area_media"] = qua_cp[linha]["area"] / qua_cp[linha]["total"]
+
+    def classificacao(self, pesos=(0.60, 0.25, 0.15), corte=0.5, limite=3.0):
+
+        #Classificação de anúncios criada pelo usuário
+        validos = [a for a in self.anuncios if a.m2 is not None and a.preco is not None and a.comodos is not None]
+
+        def media_desvio(valores):
+            media = sum(valores) / len(valores)
+            desvio = math.sqrt(sum((x - media) ** 2 for x in valores) / len(valores))
+            return media, desvio
+
+        m_m2, dp_m2 = media_desvio([a.m2 for a in validos])
+        m_preco, dp_preco = media_desvio([a.preco for a in validos])
+        m_comodos, dp_comodos = media_desvio([a.comodos for a in validos])
+
+        def pontos(x, m, dp):
+            return max(-limite, min(limite, (x - m) / dp))
+
+        p_m2, p_preco, p_comodos = pesos
+
+        for anuncio in self.anuncios:
+            if anuncio not in validos:
+                anuncio.score, anuncio.classificacao = None, "Dados insuficientes"
+                continue
+
+            anuncio.score = (p_m2 * pontos(anuncio.m2, m_m2, dp_m2) +
+                            p_preco * pontos(anuncio.preco, m_preco, dp_preco) +
+                            p_comodos * pontos(anuncio.comodos, m_comodos, dp_comodos))
+            
+            if anuncio.score <= -corte:
+                anuncio.classificacao = "Menor custo relativo"
+            elif anuncio.score >= corte:
+                anuncio.classificacao = "Maior custo relativo"
+            else:
+                anuncio.classificacao = "Custo relativo intermediário"
 
     def filtrar_cp(self):
 
