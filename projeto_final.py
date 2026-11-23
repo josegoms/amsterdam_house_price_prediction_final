@@ -376,6 +376,11 @@ class Plataforma:
             print(f"Endereço: {anuncio.endereco}, Código Postal: {anuncio.codigo_postal}, Preço: {anuncio.preco}, Área: {anuncio.area}, Cômodos: {anuncio.comodos}, Longitude: {anuncio.lon}, Latitude: {anuncio.lat}, Preço/m²: {anuncio.m2}")
 
     def relatorio(self):
+
+        #Gerar dados
+        self.processar_base()
+        self.calcular_medias()
+        self.maior_menor()
         
         #Gerar relatório
         with open("relatorio.txt", "w") as arquivo:
@@ -514,14 +519,20 @@ def menu(tabela):
         if opcao == "1":
             tabela.processar_base()
             print("Base de dados processada com sucesso!")
+            print(f"Anúncios lidos: {tabela.anuncios_lidos}")
+            print(f"Anúncios válidos: {tabela.anuncios_validos}")
+            print(f"Anúncios inválidos: {tabela.anuncios_invalidos}")
+            print(f"Anúncios ausentes: {tabela.anuncios_ausentes}")
         elif opcao == "2":
             tabela.calcular_medias()
+            print("Médias calculadas com sucesso!")
             print(f"Média de preço: {tabela.media_preco}")
             print(f"Média de área: {tabela.media_area}")
             print(f"Média de cômodos: {tabela.media_comodos}")
             print(f"Média de preço/m²: {tabela.media_preco_m2}")
         elif opcao == "3":
             tabela.maior_menor()
+            print("Maior e menor calculados com sucesso!")
             print(f"Maior preço: {tabela.maior_preco}")
             print(f"Menor preço: {tabela.menor_preco}")
             print(f"Maior área: {tabela.maior_area}")
@@ -539,9 +550,16 @@ def menu(tabela):
             ordem_3 = input("Digite a ordem para o terceiro critério (asc ou desc): ")
             tabela_ordenada = tabela.ordenar(criterio_1, ordem_1, criterio_2, ordem_2, criterio_3, ordem_3)
             print("Anúncios ordenados com sucesso!")
+            menu(tabela_ordenada)
         elif opcao == "5":
             tabela.quantificar()
             print("Anúncios quantificados com sucesso!")
+            print("Quantidade de anúncios por número de cômodos:")
+            for comodos, dados in tabela.qua_comodos.items():
+                print(f"{comodos} cômodos: {dados['total']} anúncios, preço médio: {dados['preco_medio']}, área média: {dados['area_media']}")
+            print("Quantidade de anúncios por código postal:")
+            for cp, dados in tabela.qua_cp.items():
+                print(f"Código postal {cp}: {dados['total']} anúncios, preço médio: {dados['preco_medio']}, área média: {dados['area_media']}")
         elif opcao == "6":
             pesos = input("Digite os pesos para m2, preco e comodos (separados por vírgula): ")
             corte = float(input("Digite o valor de corte: "))
@@ -552,21 +570,27 @@ def menu(tabela):
         elif opcao == "7":
             tabela_filtrada = tabela.filtrar_cp()
             print("Filtragem por código postal realizada com sucesso!")
+            menu(tabela_filtrada)
         elif opcao == "8":
             tabela_filtrada = tabela.filtrar_preco()
             print("Filtragem por preço realizada com sucesso!")
+            menu(tabela_filtrada)
         elif opcao == "9":
             tabela_filtrada = tabela.filtrar_area()
             print("Filtragem por área realizada com sucesso!")
+            menu(tabela_filtrada)
         elif opcao == "10":
             tabela_filtrada = tabela.filtrar_comodos()
             print("Filtragem por número de cômodos realizada com sucesso!")
+            menu(tabela_filtrada)
         elif opcao == "11":
             tabela_filtrada = tabela.filtrar_long()
             print("Filtragem por longitude realizada com sucesso!")
+            menu(tabela_filtrada)
         elif opcao == "12":
             tabela_filtrada = tabela.filtrar_lat()
             print("Filtragem por latitude realizada com sucesso!")
+            menu(tabela_filtrada)
         elif opcao == "13":
             tabela.exibir()
         elif opcao == "14":
