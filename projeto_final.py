@@ -136,35 +136,44 @@ class Plataforma:
             else:
                 ordenada = sorted(self.anuncios, key=lambda x: (x[criterio_1] is None, -x[criterio_1], x[criterio_2] is None, -x[criterio_2], x[criterio_3] is None, -x[criterio_3]))
 
+        for anuncio in ordenada:
+            plataforma_ordenada = Plataforma()
+            plataforma_ordenada.anuncios.append(anuncio.endereco, anuncio.codigo_postal, anuncio.preco, anuncio.area, anuncio.comodos, anuncio.lon, anuncio.lat)
+        
+        return plataforma_ordenada
+    
     def quantificar(self):
 
         # Quantidade de anúncios por número de cômodos
         qua_comodos = {}
         qua_cp = {}
 
-        for linha in self.anuncios:
-            if linha["comodos"]:
-                if linha["comodos"] not in qua_comodos:
-                    qua_comodos[linha["comodos"]] = {"total": 1, "valor": linha["preco"], "area": linha["area"]}
+        for anuncio in self.anuncios:
+            if anuncio.comodos:
+                if anuncio.comodos not in qua_comodos:
+                    qua_comodos[anuncio.comodos] = {"total": 1, "valor": anuncio.preco, "area": anuncio.area}
                 else:
-                    qua_comodos[linha["comodos"]]["total"] += 1
-                    qua_comodos[linha["comodos"]]["valor"] += linha["preco"]
-                    qua_comodos[linha["comodos"]]["area"] += linha["area"]
-            if linha["codigo_postal"]:
-                if linha["codigo_postal"] not in qua_cp:
-                    qua_cp[linha["codigo_postal"]] = {"total": 1, "valor": linha["preco"], "area": linha["area"]}
+                    qua_comodos[anuncio.comodos]["total"] += 1
+                    qua_comodos[anuncio.comodos]["valor"] += anuncio.preco
+                    qua_comodos[anuncio.comodos]["area"] += anuncio.area
+            if anuncio.codigo_postal:
+                if anuncio.codigo_postal not in qua_cp:
+                    qua_cp[anuncio.codigo_postal] = {"total": 1, "valor": anuncio.preco, "area": anuncio.area}
                 else:
-                    qua_cp[linha["codigo_postal"]]["total"] += 1
-                    qua_cp[linha["codigo_postal"]]["valor"] += linha["preco"]
-                    qua_cp[linha["codigo_postal"]]["area"] += linha["area"]
+                    qua_cp[anuncio.codigo_postal]["total"] += 1
+                    qua_cp[anuncio.codigo_postal]["valor"] += anuncio.preco
+                    qua_cp[anuncio.codigo_postal]["area"] += anuncio.area
 
-        for linha in qua_comodos:
-            qua_comodos[linha]["preco_medio"] = qua_comodos[linha]["valor"] / qua_comodos[linha]["total"]
-            qua_comodos[linha]["area_media"] = qua_comodos[linha]["area"] / qua_comodos[linha]["total"]
+        for anuncio in qua_comodos:
+            qua_comodos[anuncio]["preco_medio"] = qua_comodos[anuncio]["valor"] / qua_comodos[anuncio]["total"]
+            qua_comodos[anuncio]["area_media"] = qua_comodos[anuncio]["area"] / qua_comodos[anuncio]["total"]
 
-        for linha in qua_cp:
-            qua_cp[linha]["preco_medio"] = qua_cp[linha]["valor"] / qua_cp[linha]["total"]
-            qua_cp[linha]["area_media"] = qua_cp[linha]["area"] / qua_cp[linha]["total"]
+        for anuncio in qua_cp:
+            qua_cp[anuncio]["preco_medio"] = qua_cp[anuncio]["valor"] / qua_cp[anuncio]["total"]
+            qua_cp[anuncio]["area_media"] = qua_cp[anuncio]["area"] / qua_cp[anuncio]["total"]
+        
+        self.qua_comodos = qua_comodos
+        self.qua_cp = qua_cp
 
     def classificacao(self, pesos=(0.60, 0.25, 0.15), corte=0.5, limite=3.0):
 
@@ -214,12 +223,14 @@ class Plataforma:
             if filtro:
                 sent = False
 
-        filtrado_zip = []
+        plataforma_fcp = Plataforma()
 
-        for linha in self.anuncios:
-            if linha["codigo_postal"]:
-                if linha["codigo_postal"] == filtro:
-                    filtrado_zip.append(linha)
+        for anuncio in self.anuncios:
+            if anuncio.codigo_postal:
+                if anuncio.codigo_postal == filtro:
+                    plataforma_fcp.adicionar_anuncio(anuncio.endereco, anuncio.codigo_postal, anuncio.preco, anuncio.area, anuncio.comodos, anuncio.lon, anuncio.lat)
+
+        return plataforma_fcp          
                     
     def filtrar_preco(self):
 
@@ -237,12 +248,14 @@ class Plataforma:
                 if max_preco >= min_preco:
                     sent = False
 
-        filtrado_preco = []
+        plataforma_fpreco = Plataforma()
 
-        for linha in self.anuncios:
-            if linha["preco"]:
-                if min_preco <= linha["preco"] <= max_preco:
-                    filtrado_preco.append(linha)
+        for anuncio in self.anuncios:
+            if anuncio.preco:
+                if min_preco <= anuncio.preco <= max_preco:
+                    plataforma_fpreco.adicionar_anuncio(anuncio.endereco, anuncio.codigo_postal, anuncio.preco, anuncio.area, anuncio.comodos, anuncio.lon, anuncio.lat)
+
+        return plataforma_fpreco
 
     def filtrar_area(self):
 
@@ -261,12 +274,14 @@ class Plataforma:
                 if max_area >= min_area:
                     sent = False
 
-        filtrado_area = []
+        plataforma_farea = Plataforma()
 
-        for linha in self.anuncios:
-            if linha["area"]:
-                if min_area <= linha["area"] <= max_area:
-                    filtrado_area.append(linha)
+        for anuncio in self.anuncios:
+            if anuncio.area:
+                if min_area <= anuncio.area <= max_area:
+                    plataforma_farea.adicionar_anuncio(anuncio.endereco, anuncio.codigo_postal, anuncio.preco, anuncio.area, anuncio.comodos, anuncio.lon, anuncio.lat)
+
+        return plataforma_farea
 
     def filtrar_comodos(self):
 
@@ -285,12 +300,14 @@ class Plataforma:
                 if max_comodos >= min_comodos:
                     sent = False
 
-        filtrado_comodos = []
-    
-        for linha in self.anuncios:
-            if linha["comodos"]:
-                if min_comodos <= linha["comodos"] <= max_comodos:
-                    filtrado_comodos.append(linha)
+        plataforma_fcomodos = Plataforma()
+
+        for anuncio in self.anuncios:
+            if anuncio.comodos:
+                if min_comodos <= anuncio.comodos <= max_comodos:
+                    plataforma_fcomodos.adicionar_anuncio(anuncio.endereco, anuncio.codigo_postal, anuncio.preco, anuncio.area, anuncio.comodos, anuncio.lon, anuncio.lat)
+
+        return plataforma_fcomodos
 
     def filtrar_long(self):
 
@@ -309,12 +326,14 @@ class Plataforma:
                 if max_long >= min_long:
                     sent = False
 
-        filtrado_long = []
+        plataforma_flong = Plataforma()
 
-        for linha in self.anuncios:
-            if linha["lon"]:
-                if min_long <= float(linha["lon"]) <= max_long:
-                    filtrado_long.append(linha)
+        for anuncio in self.anuncios:
+            if anuncio.lon:
+                if min_long <= anuncio.lon <= max_long:
+                    plataforma_flong.adicionar_anuncio(anuncio.endereco, anuncio.codigo_postal, anuncio.preco, anuncio.area, anuncio.comodos, anuncio.lon, anuncio.lat)
+
+        return plataforma_flong
 
     def filtrar_lat(self):
 
@@ -333,12 +352,14 @@ class Plataforma:
                 if max_lat >= min_lat:
                     sent = False
     
-        filtrado_lat = []
+        plataforma_flat = Plataforma()
     
-        for linha in self.anuncios:
-            if linha["lat"]:
-                if min_lat <= float(linha["lat"]) <= max_lat:
-                    filtrado_lat.append(linha)
+        for anuncio in self.anuncios:
+            if anuncio.lat:
+                if min_lat <= anuncio.lat <= max_lat:
+                    plataforma_flat.adicionar_anuncio(anuncio.endereco, anuncio.codigo_postal, anuncio.preco, anuncio.area, anuncio.comodos, anuncio.lon, anuncio.lat)
+
+        return plataforma_flat
 
 
 class Anuncio:
@@ -479,7 +500,7 @@ def menu(tabela):
             ordem_2 = input("Digite a ordem para o segundo critério (asc ou desc): ")
             criterio_3 = input("Digite o terceiro critério (preco, area, comodos, m2): ")
             ordem_3 = input("Digite a ordem para o terceiro critério (asc ou desc): ")
-            tabela.ordenar(criterio_1, ordem_1, criterio_2, ordem_2, criterio_3, ordem_3)
+            tabela_ordenada = tabela.ordenar(criterio_1, ordem_1, criterio_2, ordem_2, criterio_3, ordem_3)
             print("Anúncios ordenados com sucesso!")
         elif opcao == "5":
             tabela.quantificar()
@@ -492,22 +513,22 @@ def menu(tabela):
             tabela.classificacao(pesos, corte, limite)
             print("Classificação de anúncios realizada com sucesso!")
         elif opcao == "7":
-            tabela.filtrar_cp()
+            tabela_filtrada = tabela.filtrar_cp()
             print("Filtragem por código postal realizada com sucesso!")
         elif opcao == "8":
-            tabela.filtrar_preco()
+            tabela_filtrada = tabela.filtrar_preco()
             print("Filtragem por preço realizada com sucesso!")
         elif opcao == "9":
-            tabela.filtrar_area()
+            tabela_filtrada = tabela.filtrar_area()
             print("Filtragem por área realizada com sucesso!")
         elif opcao == "10":
-            tabela.filtrar_comodos()
+            tabela_filtrada = tabela.filtrar_comodos()
             print("Filtragem por número de cômodos realizada com sucesso!")
         elif opcao == "11":
-            tabela.filtrar_long()
+            tabela_filtrada = tabela.filtrar_long()
             print("Filtragem por longitude realizada com sucesso!")
         elif opcao == "12":
-            tabela.filtrar_lat()
+            tabela_filtrada = tabela.filtrar_lat()
             print("Filtragem por latitude realizada com sucesso!")
         elif opcao == "0":
             sent = False
