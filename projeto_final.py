@@ -451,28 +451,24 @@ class Anuncio:
             self.m2 = None
 
 def carregar_dados():
-
-    #Carregar os dados do arquivo csv
+    plataforma1 = Plataforma()
     try:
-        with open("HousingPrices-Amsterdam-August-2021.csv", "r") as arquivo:
-            dados = csv.DictReader(arquivo)
+        with open("HousingPrices-Amsterdam-August-2021 (2).csv", "r",
+                  newline="", encoding="utf-8") as arquivo:
+            for linha in csv.DictReader(arquivo):
+                plataforma1.adicionar_anuncio(
+                    linha["Address"],
+                    linha["Zip"],
+                    linha["Price"],
+                    linha["Area"],
+                    linha["Room"],
+                    linha["Lon"],
+                    linha["Lat"],
+                )
     except FileNotFoundError:
         print("Arquivo não encontrado.")
-    else:
-
-        #Criar instâncias
-        plataforma1 = Plataforma()
-        for linha in dados:
-            plataforma1.adicionar_anuncio(
-                linha["Address"],
-                linha["Zip"],
-                linha["Price"],
-                linha["Area"],
-                linha["Room"],
-                linha["Lon"],
-                linha["Lat"]
-            )
-        return plataforma1
+        return None
+    return plataforma1
 
 def main():
 
@@ -481,12 +477,12 @@ def main():
     for i in range(5):
         print(".", end="", flush=True)
         time.sleep(0.5)
-    print("Programa inicializado com sucesso!")
+    print("\nPrograma inicializado com sucesso!")
     print("\nCarregando dados")
     for i in range(5):
         print(".", end="", flush=True)
         time.sleep(0.5)
-    print("Dados carregados com sucesso!")
+    print("\nDados carregados com sucesso!")
 
     tabela = carregar_dados()
 
