@@ -375,7 +375,28 @@ class Plataforma:
         for anuncio in self.anuncios[:quantidade]:
             print(f"Endereço: {anuncio.endereco}, Código Postal: {anuncio.codigo_postal}, Preço: {anuncio.preco}, Área: {anuncio.area}, Cômodos: {anuncio.comodos}, Longitude: {anuncio.lon}, Latitude: {anuncio.lat}, Preço/m²: {anuncio.m2}")
 
-
+    def relatorio(self):
+        
+        #Gerar relatório
+        with open("relatorio.txt", "w") as arquivo:
+            arquivo.write(f"Anúncios lidos: {self.anuncios_lidos}\n")
+            arquivo.write(f"Anúncios válidos: {self.anuncios_validos}\n")
+            arquivo.write(f"Anúncios inválidos: {self.anuncios_invalidos}\n")
+            arquivo.write(f"Anúncios ausentes: {self.anuncios_ausentes}\n")
+            arquivo.write(f"Média de preço: {self.media_preco}\n")
+            arquivo.write(f"Média de área: {self.media_area}\n")
+            arquivo.write(f"Média de cômodos: {self.media_comodos}\n")
+            arquivo.write(f"Média de preço/m²: {self.media_preco_m2}\n")
+            arquivo.write(f"Maior preço: {self.maior_preco}\n")
+            arquivo.write(f"Menor preço: {self.menor_preco}\n")
+            arquivo.write(f"Maior área: {self.maior_area}\n")
+            arquivo.write(f"Menor área: {self.menor_area}\n")
+            arquivo.write(f"Maior número de cômodos: {self.maior_comodos}\n")
+            arquivo.write(f"Menor número de cômodos: {self.menor_comodos}\n")
+            arquivo.write(f"Maior preço/m²: {self.maior_m2}\n")
+            arquivo.write(f"Menor preço/m²: {self.menor_m2}\n")
+        arquivo.close()
+    
 class Anuncio:
         
     #Construtor
@@ -485,6 +506,7 @@ def menu(tabela):
         print("11. Filtrar por longitude")
         print("12. Filtrar por latitude")
         print("13. Exibir anúncios")
+        print("14. Gerar relatório")
         print("0. Sair")
 
         opcao = input("Escolha uma opção: ")
@@ -547,6 +569,8 @@ def menu(tabela):
             print("Filtragem por latitude realizada com sucesso!")
         elif opcao == "13":
             tabela.exibir()
+        elif opcao == "14":
+            tabela.relatorio()
         elif opcao == "0":
             sent = False
             print("Saindo do programa...")
