@@ -361,6 +361,20 @@ class Plataforma:
 
         return plataforma_flat
 
+    def exibir(self):
+
+        #Exibir anúncios
+        sent = True
+        while sent:
+            try:
+                quantidade = int(input("Digite a quantidade de anúncios que deseja exibir: "))
+                sent = False
+            except ValueError:
+                print("Por favor, digite um valor numérico válido.")
+        
+        for anuncio in self.anuncios[:quantidade]:
+            print(f"Endereço: {anuncio.endereco}, Código Postal: {anuncio.codigo_postal}, Preço: {anuncio.preco}, Área: {anuncio.area}, Cômodos: {anuncio.comodos}, Longitude: {anuncio.lon}, Latitude: {anuncio.lat}, Preço/m²: {anuncio.m2}")
+
 
 class Anuncio:
         
@@ -470,6 +484,7 @@ def menu(tabela):
         print("10. Filtrar por número de cômodos")
         print("11. Filtrar por longitude")
         print("12. Filtrar por latitude")
+        print("13. Exibir anúncios")
         print("0. Sair")
 
         opcao = input("Escolha uma opção: ")
@@ -530,6 +545,8 @@ def menu(tabela):
         elif opcao == "12":
             tabela_filtrada = tabela.filtrar_lat()
             print("Filtragem por latitude realizada com sucesso!")
+        elif opcao == "13":
+            tabela.exibir()
         elif opcao == "0":
             sent = False
             print("Saindo do programa...")
