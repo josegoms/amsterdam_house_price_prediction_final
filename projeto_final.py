@@ -4,6 +4,7 @@
 
 import csv
 import math
+import time
 
 class Plataforma:
 
@@ -133,7 +134,7 @@ class Plataforma:
             if ordem_2 == "asc":
                 ordenada = sorted(self.anuncios,  key=lambda x: (x[criterio_1] is None, -x[criterio_1], x[criterio_2] is None, x[criterio_2], x[criterio_3] is None, x[criterio_3]))
             else:
-                ordenada = sorted(self.anuncios, key=lambda x: (x[criterio_1] is None, -x[criterio_1], x[criterio_2] is None, -x[criterio_2], x[criterio_3] is None, -x[criterio_3] ))
+                ordenada = sorted(self.anuncios, key=lambda x: (x[criterio_1] is None, -x[criterio_1], x[criterio_2] is None, -x[criterio_2], x[criterio_3] is None, -x[criterio_3]))
 
     def quantificar(self):
 
@@ -411,3 +412,109 @@ def carregar_dados():
                 linha["Lat"]
             )
         return plataforma1
+
+def main():
+
+    # Inicializar programa e ler dados
+    print("Iniciando programa")
+    for i in range(5):
+        print(".", end="", flush=True)
+        time.sleep(0.5)
+    print("Programa inicializado com sucesso!")
+    print("\nCarregando dados")
+    for i in range(5):
+        print(".", end="", flush=True)
+        time.sleep(0.5)
+    print("Dados carregados com sucesso!")
+
+    tabela = carregar_dados()
+
+    menu(tabela)
+
+def menu(tabela):
+
+    #Menu de opções para o usuário
+    sent = True
+    while sent:
+        print("\nMenu de opções:")
+        print("1. Processar base de dados")
+        print("2. Calcular médias")
+        print("3. Calcular maior e menor")
+        print("4. Ordenar anúncios")
+        print("5. Quantificar anúncios")
+        print("6. Classificação de anúncios")
+        print("7. Filtrar por código postal")
+        print("8. Filtrar por preço")
+        print("9. Filtrar por área")
+        print("10. Filtrar por número de cômodos")
+        print("11. Filtrar por longitude")
+        print("12. Filtrar por latitude")
+        print("0. Sair")
+
+        opcao = input("Escolha uma opção: ")
+
+        if opcao == "1":
+            tabela.processar_base()
+            print("Base de dados processada com sucesso!")
+        elif opcao == "2":
+            tabela.calcular_medias()
+            print(f"Média de preço: {tabela.media_preco}")
+            print(f"Média de área: {tabela.media_area}")
+            print(f"Média de cômodos: {tabela.media_comodos}")
+            print(f"Média de preço/m²: {tabela.media_preco_m2}")
+        elif opcao == "3":
+            tabela.maior_menor()
+            print(f"Maior preço: {tabela.maior_preco}")
+            print(f"Menor preço: {tabela.menor_preco}")
+            print(f"Maior área: {tabela.maior_area}")
+            print(f"Menor área: {tabela.menor_area}")
+            print(f"Maior número de cômodos: {tabela.maior_comodos}")
+            print(f"Menor número de cômodos: {tabela.menor_comodos}")
+            print(f"Maior preço/m²: {tabela.maior_m2}")
+            print(f"Menor preço/m²: {tabela.menor_m2}")
+        elif opcao == "4":
+            criterio_1 = input("Digite o primeiro critério (preco, area, comodos, m2): ")
+            ordem_1 = input("Digite a ordem para o primeiro critério (asc ou desc): ")
+            criterio_2 = input("Digite o segundo critério (preco, area, comodos, m2): ")
+            ordem_2 = input("Digite a ordem para o segundo critério (asc ou desc): ")
+            criterio_3 = input("Digite o terceiro critério (preco, area, comodos, m2): ")
+            ordem_3 = input("Digite a ordem para o terceiro critério (asc ou desc): ")
+            tabela.ordenar(criterio_1, ordem_1, criterio_2, ordem_2, criterio_3, ordem_3)
+            print("Anúncios ordenados com sucesso!")
+        elif opcao == "5":
+            tabela.quantificar()
+            print("Anúncios quantificados com sucesso!")
+        elif opcao == "6":
+            pesos = input("Digite os pesos para m2, preco e comodos (separados por vírgula): ")
+            corte = float(input("Digite o valor de corte: "))
+            limite = float(input("Digite o valor de limite: "))
+            pesos = tuple(map(float, pesos.split(",")))
+            tabela.classificacao(pesos, corte, limite)
+            print("Classificação de anúncios realizada com sucesso!")
+        elif opcao == "7":
+            tabela.filtrar_cp()
+            print("Filtragem por código postal realizada com sucesso!")
+        elif opcao == "8":
+            tabela.filtrar_preco()
+            print("Filtragem por preço realizada com sucesso!")
+        elif opcao == "9":
+            tabela.filtrar_area()
+            print("Filtragem por área realizada com sucesso!")
+        elif opcao == "10":
+            tabela.filtrar_comodos()
+            print("Filtragem por número de cômodos realizada com sucesso!")
+        elif opcao == "11":
+            tabela.filtrar_long()
+            print("Filtragem por longitude realizada com sucesso!")
+        elif opcao == "12":
+            tabela.filtrar_lat()
+            print("Filtragem por latitude realizada com sucesso!")
+        elif opcao == "0":
+            sent = False
+            print("Saindo do programa...")
+        else:
+            print("Opção inválida. Tente novamente.")
+
+
+if __name__ == "__main__":
+    main()
