@@ -11,6 +11,11 @@ class Plataforma:
     #Construtor
     def __init__(self):
         self.anuncios = []
+        self.zerar_estatisticas()
+        self.qua_comodos = {}
+        self.qua_cp = {}
+
+    def zerar_estatisticas(self):
         self.anuncios_lidos = 0
         self.anuncios_validos = 0
         self.anuncios_invalidos = 0
@@ -19,13 +24,13 @@ class Plataforma:
         self.media_area = 0
         self.media_comodos = 0
         self.media_preco_m2 = 0
-        self.maior_preco = None
+        self.maior_preco = 0
         self.menor_preco = None
-        self.maior_area = None
+        self.maior_area = 0
         self.menor_area = None
-        self.maior_comodos = None
+        self.maior_comodos = 0
         self.menor_comodos = None
-        self.maior_m2 = None
+        self.maior_m2 = 0
         self.menor_m2 = None
         self.ausente_preco = 0
         self.ausente_codigo_postal = 0
@@ -37,7 +42,7 @@ class Plataforma:
     def adicionar_anuncio(self, endereco, codigo_postal, preco, area, comodos, lon, lat):
         anuncio = Anuncio(endereco, codigo_postal, preco, area, comodos, lon, lat)
         anuncio.transformar_dados()
-        anuncio.m2 = anuncio.criar_m2()
+        anuncio.criar_m2()
         self.anuncios.append(anuncio)
 
     def processar_base(self):
@@ -62,7 +67,7 @@ class Plataforma:
             if anuncio.preco and anuncio.codigo_postal and anuncio.comodos and anuncio.lon and anuncio.lat:
                 self.anuncios_validos += 1
 
-                if not anuncio.preco or not anuncio.area or not anuncio.comodos or not anuncio.lon or not anuncio.lat:
+                if not anuncio.area:
                     self.anuncios_ausentes += 1
             else:
                 self.anuncios_invalidos += 1
@@ -149,28 +154,27 @@ class Plataforma:
         qua_cp = {}
 
         for anuncio in self.anuncios:
+            linhas = []
             if anuncio.comodos:
-                if anuncio.comodos not in qua_comodos:
-                    qua_comodos[anuncio.comodos] = {"total": 1, "valor": anuncio.preco, "area": anuncio.area}
-                else:
-                    qua_comodos[anuncio.comodos]["total"] += 1
-                    qua_comodos[anuncio.comodos]["valor"] += anuncio.preco
-                    qua_comodos[anuncio.comodos]["area"] += anuncio.area
+                linhas.append((qua_comodos, anuncio.comodos))
             if anuncio.codigo_postal:
-                if anuncio.codigo_postal not in qua_cp:
-                    qua_cp[anuncio.codigo_postal] = {"total": 1, "valor": anuncio.preco, "area": anuncio.area}
-                else:
-                    qua_cp[anuncio.codigo_postal]["total"] += 1
-                    qua_cp[anuncio.codigo_postal]["valor"] += anuncio.preco
-                    qua_cp[anuncio.codigo_postal]["area"] += anuncio.area
+                linhas.append((qua_cp, anuncio.codigo_postal))
 
-        for anuncio in qua_comodos:
-            qua_comodos[anuncio]["preco_medio"] = qua_comodos[anuncio]["valor"] / qua_comodos[anuncio]["total"]
-            qua_comodos[anuncio]["area_media"] = qua_comodos[anuncio]["area"] / qua_comodos[anuncio]["total"]
+            for destino, chaves in linhas:
+                dest = destino.setdefault(chaves, {"total": 0, "valor": 0, "area": 0, "d_preco": 0, "d_area": 0})
 
-        for anuncio in qua_cp:
-            qua_cp[anuncio]["preco_medio"] = qua_cp[anuncio]["valor"] / qua_cp[anuncio]["total"]
-            qua_cp[anuncio]["area_media"] = qua_cp[anuncio]["area"] / qua_cp[anuncio]["total"]
+                dest["total"] += 1
+                if anuncio.preco:
+                    dest["valor"] += anuncio.preco
+                    dest["d_preco"] += 1
+                if anuncio.area:
+                    dest["area"] += anuncio.area
+                    dest["d_area"] += 1
+            
+        for destino in (qua_comodos, qua_cp):
+            for dados in destino.values():
+                    dados["preco_medio"] = dados["valor"] / dados["d_preco"] if dados["d_preco"] else None
+                    dados["area_media"] = dados["area"] / dados["d_area"] if dados["d_area"] else None
         
         self.qua_comodos = qua_comodos
         self.qua_cp = qua_cp
@@ -373,7 +377,7 @@ class Plataforma:
                 print("Por favor, digite um valor numérico válido.")
         
         for anuncio in self.anuncios[:quantidade]:
-            print(f"Endereço: {anuncio.endereco}, Código Postal: {anuncio.codigo_postal}, Preço: {anuncio.preco}, Área: {anuncio.area}, Cômodos: {anuncio.comodos}, Longitude: {anuncio.lon}, Latitude: {anuncio.lat}, Preço/m²: {anuncio.m2}")
+            print(f"Endereço: {anuncio.endereco}, Código Postal: {anuncio.codigo_postal}, Preço: {anuncio.preco}, Área: {anuncio.area}, Cômodos: {anuncio.comodos}, Longitude: {anuncio.lon}, Latitude: {anuncio.lat}, Preço/m²: {anuncio.m2}, Score: {getattr(anuncio, 'score', 'N/A')}, Classificação: {getattr(anuncio, 'classificacao', 'N/A')}")
 
     def relatorio(self):
 
@@ -388,10 +392,10 @@ class Plataforma:
             arquivo.write(f"Anúncios válidos: {self.anuncios_validos}\n")
             arquivo.write(f"Anúncios inválidos: {self.anuncios_invalidos}\n")
             arquivo.write(f"Anúncios ausentes: {self.anuncios_ausentes}\n")
-            arquivo.write(f"Média de preço: {self.media_preco}\n")
-            arquivo.write(f"Média de área: {self.media_area}\n")
-            arquivo.write(f"Média de cômodos: {self.media_comodos}\n")
-            arquivo.write(f"Média de preço/m²: {self.media_preco_m2}\n")
+            arquivo.write(f"Média de preço: {self.media_preco:.2f}\n")
+            arquivo.write(f"Média de área: {self.media_area:.2f}\n")
+            arquivo.write(f"Média de cômodos: {self.media_comodos:.2f}\n")
+            arquivo.write(f"Média de preço/m²: {self.media_preco_m2:.2f}\n")
             arquivo.write(f"Maior preço: {self.maior_preco}\n")
             arquivo.write(f"Menor preço: {self.menor_preco}\n")
             arquivo.write(f"Maior área: {self.maior_area}\n")
@@ -414,6 +418,9 @@ class Anuncio:
         self.lon = lon
         self.lat = lat
         self.m2 = None
+        self.score = None
+        self.classificacao = None
+        
     
     def transformar_dados(self):
 
@@ -522,21 +529,21 @@ def menu(tabela):
         elif opcao == "2":
             tabela.calcular_medias()
             print("Médias calculadas com sucesso!")
-            print(f"Média de preço: {tabela.media_preco}")
-            print(f"Média de área: {tabela.media_area}")
-            print(f"Média de cômodos: {tabela.media_comodos}")
-            print(f"Média de preço/m²: {tabela.media_preco_m2}")
+            print(f"Média de preço: {tabela.media_preco:.2f}")
+            print(f"Média de área: {tabela.media_area:.2f}")
+            print(f"Média de cômodos: {tabela.media_comodos:.2f}")
+            print(f"Média de preço/m²: {tabela.media_preco_m2:.2f}")
         elif opcao == "3":
             tabela.maior_menor()
             print("Maior e menor calculados com sucesso!")
-            print(f"Maior preço: {tabela.maior_preco}")
-            print(f"Menor preço: {tabela.menor_preco}")
-            print(f"Maior área: {tabela.maior_area}")
-            print(f"Menor área: {tabela.menor_area}")
-            print(f"Maior número de cômodos: {tabela.maior_comodos}")
-            print(f"Menor número de cômodos: {tabela.menor_comodos}")
-            print(f"Maior preço/m²: {tabela.maior_m2}")
-            print(f"Menor preço/m²: {tabela.menor_m2}")
+            print(f"Maior preço: {tabela.maior_preco:.2f}")
+            print(f"Menor preço: {tabela.menor_preco:.2f}")
+            print(f"Maior área: {tabela.maior_area:.2f}")
+            print(f"Menor área: {tabela.menor_area:.2f}")
+            print(f"Maior número de cômodos: {tabela.maior_comodos:.2f}")
+            print(f"Menor número de cômodos: {tabela.menor_comodos:.2f}")
+            print(f"Maior preço/m²: {tabela.maior_m2:.2f}")
+            print(f"Menor preço/m²: {tabela.menor_m2:.2f}")
         elif opcao == "4":
             criterio_1 = input("Digite o primeiro critério (preco, area, comodos, m2): ")
             ordem_1 = input("Digite a ordem para o primeiro critério (asc ou desc): ")
@@ -557,11 +564,7 @@ def menu(tabela):
             for cp, dados in tabela.qua_cp.items():
                 print(f"Código postal {cp}: {dados['total']} anúncios, preço médio: {dados['preco_medio']}, área média: {dados['area_media']}")
         elif opcao == "6":
-            pesos = input("Digite os pesos para m2, preco e comodos (separados por vírgula): ")
-            corte = float(input("Digite o valor de corte: "))
-            limite = float(input("Digite o valor de limite: "))
-            pesos = tuple(map(float, pesos.split(",")))
-            tabela.classificacao(pesos, corte, limite)
+            tabela.classificacao()
             print("Classificação de anúncios realizada com sucesso!")
         elif opcao == "7":
             tabela_filtrada = tabela.filtrar_cp()
