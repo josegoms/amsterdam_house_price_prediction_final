@@ -47,10 +47,11 @@ class Plataforma:
 
     def processar_base(self):
 
+        self.zerar_estatisticas()
+
         # Iterar sobre cada linha do conteúdo do CSV
         for anuncio in self.anuncios:
             self.anuncios_lidos += 1
-
             if not anuncio.preco:
                 self.ausente_preco += 1
             if not anuncio.codigo_postal:
@@ -79,23 +80,34 @@ class Plataforma:
         total_area = 0
         total_comodos = 0
         total_m2 = 0
+        n_preco = 0
+        n_area = 0
+        n_comodos = 0
+        n_m2 = 0
 
         for anuncio in self.anuncios:
             if anuncio.preco:
                 total_preco += anuncio.preco
+                n_preco += 1
             if anuncio.area:
                 total_area += anuncio.area
+                n_area += 1
             if anuncio.comodos:
                 total_comodos += anuncio.comodos
+                n_comodos += 1
             if anuncio.m2:
                 total_m2 += anuncio.m2
+                n_m2 += 1
 
         #Calcular médias
-        if self.anuncios_validos > 0:
-            self.media_preco = total_preco / self.anuncios_validos
-            self.media_area = total_area / self.anuncios_validos
-            self.media_comodos = total_comodos / self.anuncios_validos
-            self.media_preco_m2 = total_m2 / self.anuncios_validos
+        if n_preco > 0:
+            self.media_preco = total_preco / n_preco
+        if n_area > 0:
+            self.media_area = total_area / n_area
+        if n_comodos > 0:
+            self.media_comodos = total_comodos / n_comodos
+        if n_m2 > 0:
+            self.media_preco_m2 = total_m2 / n_m2
 
     def maior_menor(self):
 
@@ -123,28 +135,20 @@ class Plataforma:
 
     def ordenar(self, criterio_1, ordem_1, criterio_2, ordem_2, criterio_3, ordem_3):
 
-        ordenada = []
-        if ordem_1 == "asc":
-            if ordem_2 == "asc":
-                if ordem_3 == "asc":
-                    ordenada = sorted(self.anuncios, key=lambda x: (x[criterio_1] is None, x[criterio_1], x[criterio_2] is None, x[criterio_2], x[criterio_3] is None, x[criterio_3]))
-                else:
-                    ordenada = sorted(self.anuncios, key=lambda x: (x[criterio_1] is None, x[criterio_1], x[criterio_2] is None, x[criterio_2], x[criterio_3] is None, -x[criterio_3]))
-            else:
-                if ordem_3 == "asc":
-                    ordenada = sorted(self.anuncios, key=lambda x: (x[criterio_1] is None, x[criterio_1], x[criterio_2] is None, -x[criterio_2], x[criterio_3] is None, x[criterio_3]))
-                else:
-                    ordenada = sorted(self.anuncios, key=lambda x: (x[criterio_1] is None, x[criterio_1], x[criterio_2] is None, -x[criterio_2], x[criterio_3] is None, -x[criterio_3]))
-        else:
-            if ordem_2 == "asc":
-                ordenada = sorted(self.anuncios,  key=lambda x: (x[criterio_1] is None, -x[criterio_1], x[criterio_2] is None, x[criterio_2], x[criterio_3] is None, x[criterio_3]))
-            else:
-                ordenada = sorted(self.anuncios, key=lambda x: (x[criterio_1] is None, -x[criterio_1], x[criterio_2] is None, -x[criterio_2], x[criterio_3] is None, -x[criterio_3]))
+        def chave(x):
+            partes = []
 
-        for anuncio in ordenada:
-            plataforma_ordenada = Plataforma()
-            plataforma_ordenada.anuncios.append(anuncio.endereco, anuncio.codigo_postal, anuncio.preco, anuncio.area, anuncio.comodos, anuncio.lon, anuncio.lat)
+            for criterio, ordem in ((criterio_1, ordem_1), (criterio_2, ordem_2), (criterio_3, ordem_3)):
+                valor = getattr(x, criterio)
+                if valor is None:
+                    partes.append((1, 0))
+                elif ordem == "asc":
+                    partes.append(0, valor)
+                else:
+                    partes.append(0, -valor)
         
+        plataforma_ordenada = Plataforma()
+        plataforma_ordenada.anuncios = sorted(self.anuncios, key=chave)
         return plataforma_ordenada
     
     def quantificar(self):
@@ -194,6 +198,8 @@ class Plataforma:
         m_comodos, dp_comodos = media_desvio([a.comodos for a in validos])
 
         def pontos(x, m, dp):
+            if dp == 0:
+                return 0.0
             return max(-limite, min(limite, (x - m) / dp))
 
         p_m2, p_preco, p_comodos = pesos
@@ -387,7 +393,7 @@ class Plataforma:
         self.maior_menor()
         
         #Gerar relatório
-        with open("relatorio.txt", "w") as arquivo:
+        with open("relatorio.txt", "w", encoding="utf-8") as arquivo:
             arquivo.write(f"Anúncios lidos: {self.anuncios_lidos}\n")
             arquivo.write(f"Anúncios válidos: {self.anuncios_validos}\n")
             arquivo.write(f"Anúncios inválidos: {self.anuncios_invalidos}\n")
