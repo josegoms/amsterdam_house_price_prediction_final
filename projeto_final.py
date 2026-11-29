@@ -188,6 +188,9 @@ class Plataforma:
         #Classificação de anúncios criada pelo usuário
         validos = [a for a in self.anuncios if a.m2 is not None and a.preco is not None and a.comodos is not None]
 
+        if not validos:
+            return False
+
         def media_desvio(valores):
             media = sum(valores) / len(valores)
             desvio = math.sqrt(sum((x - media) ** 2 for x in valores) / len(valores))
@@ -220,6 +223,8 @@ class Plataforma:
             else:
                 anuncio.classificacao = "Custo relativo intermediário"
 
+        return True
+
     def filtrar_cp(self):
 
         #Sentinela
@@ -228,7 +233,7 @@ class Plataforma:
         #Filtrar os dados por zip
         while sent:
 
-            filtro = input("Digite o código postal que deseja filtrar: ")
+            filtro = input("Digite o código postal que deseja filtrar: ").replace(" ", "").upper()
 
             if filtro:
                 sent = False
@@ -237,7 +242,7 @@ class Plataforma:
 
         for anuncio in self.anuncios:
             if anuncio.codigo_postal:
-                if anuncio.codigo_postal == filtro:
+                if anuncio.codigo_postal.replace(" ", "").upper() == filtro:
                     plataforma_fcp.adicionar_anuncio(anuncio.endereco, anuncio.codigo_postal, anuncio.preco, anuncio.area, anuncio.comodos, anuncio.lon, anuncio.lat)
 
         return plataforma_fcp          
@@ -250,13 +255,15 @@ class Plataforma:
         #Filtrar dados por price
         while sent:
             try:
-                max_preco = int(input("Digite o preço máximo que deseja filtrar: "))
-                min_preco = int(input("Digite o preço mínimo que deseja filtrar: "))
+                max_preco = float(input("Digite o preço máximo que deseja filtrar: ").replace(",", "."))
+                min_preco = float(input("Digite o preço mínimo que deseja filtrar: ").replace(",", "."))
             except ValueError:
                 print("Por favor, digite valores numéricos válidos.")
             else:
                 if max_preco >= min_preco:
                     sent = False
+                else:
+                    print("O preço máximo não pode ser menor que o mínimo. Tente novamente.")
 
         plataforma_fpreco = Plataforma()
 
@@ -276,13 +283,15 @@ class Plataforma:
         while sent:
 
             try:
-                max_area = int(input("Digite a área máxima que deseja filtrar: "))
-                min_area = int(input("Digite a área mínima que deseja filtrar: "))
+                max_area = float(input("Digite a área máxima que deseja filtrar: ").replace(",", "."))
+                min_area = float(input("Digite a área mínima que deseja filtrar: ").replace(",", "."))
             except ValueError:
                 print("Por favor, digite valores numéricos válidos.")
             else:
                 if max_area >= min_area:
                     sent = False
+                else:
+                    print("A área máxima não pode ser menor que a mínima. Tente novamente.")
 
         plataforma_farea = Plataforma()
 
@@ -309,7 +318,9 @@ class Plataforma:
             else:
                 if max_comodos >= min_comodos:
                     sent = False
-
+                else:
+                    print("O número máximo de cômodos não pode ser menor que o mínimo. Tente novamente.")
+                    
         plataforma_fcomodos = Plataforma()
 
         for anuncio in self.anuncios:
@@ -328,14 +339,16 @@ class Plataforma:
         while sent:
 
             try:
-                max_long = float(input("Digite a longitude máxima que deseja filtrar: "))
-                min_long = float(input("Digite a longitude mínima que deseja filtrar: "))
+                max_long = float(input("Digite a longitude máxima que deseja filtrar: ").replace(",", "."))
+                min_long = float(input("Digite a longitude mínima que deseja filtrar: ").replace(",", "."))
             except ValueError:
                 print("Por favor, digite valores numéricos válidos.")
             else:
                 if max_long >= min_long:
                     sent = False
-
+                else:
+                    print("A longitude máxima não pode ser menor que a mínima. Tente novamente.")
+                
         plataforma_flong = Plataforma()
 
         for anuncio in self.anuncios:
@@ -354,14 +367,16 @@ class Plataforma:
         while sent:
         
             try:
-                max_lat = float(input("Digite a latitude máxima (Lat) que deseja filtrar: "))
-                min_lat = float(input("Digite a latitude mínima (Lat) que deseja filtrar: "))
+                max_lat = float(input("Digite a latitude máxima (Lat) que deseja filtrar: ").replace(",", "."))
+                min_lat = float(input("Digite a latitude mínima (Lat) que deseja filtrar: ").replace(",", "."))
             except ValueError:
                 print("Por favor, digite valores numéricos válidos.")
             else:
                 if max_lat >= min_lat:
                     sent = False
-    
+                else:
+                    print("A latitude máxima não pode ser menor que a mínima. Tente novamente.")
+
         plataforma_flat = Plataforma()
     
         for anuncio in self.anuncios:
@@ -466,7 +481,7 @@ class Anuncio:
 def carregar_dados():
     plataforma1 = Plataforma()
     try:
-        with open("HousingPrices-Amsterdam-August-2021 (2).csv", "r",
+        with open("HousingPrices-Amsterdam-August-2021.csv", "r",
                   newline="", encoding="utf-8") as arquivo:
             for linha in csv.DictReader(arquivo):
                 plataforma1.adicionar_anuncio(
@@ -499,9 +514,12 @@ def main():
 
     tabela = carregar_dados()
 
+    if tabela is None:
+        return
+
     menu(tabela)
 
-def menu(tabela):
+def menu(tabela, nivel=0):
 
     #Menu de opções para o usuário
     sent = True
@@ -521,7 +539,10 @@ def menu(tabela):
         print("12. Filtrar por latitude")
         print("13. Exibir anúncios")
         print("14. Gerar relatório")
-        print("0. Sair")
+        if nivel == 0:
+            print("0. Sair do programa")
+        else:
+            print("0. Voltar ao menu anterior")
 
         opcao = input("Escolha uma opção: ")
 
@@ -559,7 +580,7 @@ def menu(tabela):
             ordem_3 = input("Digite a ordem para o terceiro critério (asc ou desc): ")
             tabela_ordenada = tabela.ordenar(criterio_1, ordem_1, criterio_2, ordem_2, criterio_3, ordem_3)
             print("Anúncios ordenados com sucesso!")
-            menu(tabela_ordenada)
+            menu(tabela_ordenada, nivel + 1)
         elif opcao == "5":
             tabela.quantificar()
             print("Anúncios quantificados com sucesso!")
@@ -570,39 +591,44 @@ def menu(tabela):
             for cp, dados in tabela.qua_cp.items():
                 print(f"Código postal {cp}: {dados['total']} anúncios, preço médio: {dados['preco_medio']}, área média: {dados['area_media']}")
         elif opcao == "6":
-            tabela.classificacao()
-            print("Classificação de anúncios realizada com sucesso!")
+            if tabela.classificacao():
+                print("Classificação de anúncios realizada com sucesso!")
+            else:
+                print("Não há anúncios válidos para classificação.")
         elif opcao == "7":
             tabela_filtrada = tabela.filtrar_cp()
             print("Filtragem por código postal realizada com sucesso!")
-            menu(tabela_filtrada)
+            menu(tabela_filtrada, nivel + 1)
         elif opcao == "8":
             tabela_filtrada = tabela.filtrar_preco()
             print("Filtragem por preço realizada com sucesso!")
-            menu(tabela_filtrada)
+            menu(tabela_filtrada, nivel + 1)
         elif opcao == "9":
             tabela_filtrada = tabela.filtrar_area()
             print("Filtragem por área realizada com sucesso!")
-            menu(tabela_filtrada)
+            menu(tabela_filtrada, nivel + 1)
         elif opcao == "10":
             tabela_filtrada = tabela.filtrar_comodos()
             print("Filtragem por número de cômodos realizada com sucesso!")
-            menu(tabela_filtrada)
+            menu(tabela_filtrada, nivel + 1)
         elif opcao == "11":
             tabela_filtrada = tabela.filtrar_long()
             print("Filtragem por longitude realizada com sucesso!")
-            menu(tabela_filtrada)
+            menu(tabela_filtrada, nivel + 1)
         elif opcao == "12":
             tabela_filtrada = tabela.filtrar_lat()
             print("Filtragem por latitude realizada com sucesso!")
-            menu(tabela_filtrada)
+            menu(tabela_filtrada, nivel + 1)
         elif opcao == "13":
             tabela.exibir()
         elif opcao == "14":
             tabela.relatorio()
         elif opcao == "0":
             sent = False
-            print("Saindo do programa...")
+            if nivel == 0:
+                print("Saindo do programa...")
+            else:
+                print("Voltando para a base anterior...")
         else:
             print("Opção inválida. Tente novamente.")
 
