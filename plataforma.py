@@ -11,6 +11,8 @@ class Plataforma:
         self.qua_cp = {}
 
     def zerar_estatisticas(self):
+
+        #Zerar estatísticas a cada nova instância
         self.anuncios_lidos = 0
         self.anuncios_validos = 0
         self.anuncios_invalidos = 0
@@ -35,6 +37,8 @@ class Plataforma:
         self.ausente_lat = 0
 
     def adicionar_anuncio(self, endereco, codigo_postal, preco, area, comodos, lon, lat):
+
+        #Criar e adicionar um anúncio à lista de anúncios
         anuncio = Anuncio(endereco, codigo_postal, preco, area, comodos, lon, lat)
         anuncio.transformar_dados()
         anuncio.criar_m2()
@@ -44,7 +48,7 @@ class Plataforma:
 
         self.zerar_estatisticas()
 
-        # Iterar sobre cada linha do conteúdo do CSV
+        # Iterar sobre cada linha do conteúdo do CSV e quantificar por tipos
         for anuncio in self.anuncios:
             self.anuncios_lidos += 1
             if not anuncio.preco:
@@ -130,6 +134,7 @@ class Plataforma:
 
     def ordenar(self, criterio_1, ordem_1, criterio_2, ordem_2, criterio_3, ordem_3):
 
+        #Ordenar anúncios com base em três critérios e suas respectivas ordens
         def chave(x):
             partes = []
 
@@ -227,7 +232,7 @@ class Plataforma:
         #Sentinela
         sent = True
 
-        #Filtrar os dados por zip
+        #Filtrar os dados por código postal
         while sent:
 
             filtro = input("Digite o código postal que deseja filtrar: ").replace(" ", "").upper()
@@ -249,7 +254,7 @@ class Plataforma:
         #Sentinela
         sent = True
 
-        #Filtrar dados por price
+        #Filtrar dados por preço
         while sent:
             try:
                 max_preco = float(input("Digite o preço máximo que deseja filtrar: ").replace(",", "."))
@@ -304,7 +309,7 @@ class Plataforma:
         #Sentinela
         sent = True
 
-        #Filtrar dados por room
+        #Filtrar dados por cômodos
         while sent:
 
             try:

@@ -44,6 +44,8 @@ class Anuncio:
                 self.lat = None
 
     def  criar_m2(self):
+
+        #Calcular preço por metro quadrado
         if self.area and self.preco:
             self.m2 = self.preco / self.area
         else:
