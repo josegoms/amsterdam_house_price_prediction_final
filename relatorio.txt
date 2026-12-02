@@ -1,16 +1,16 @@
-Anúncios lidos: 924
-Anúncios válidos: 920
-Anúncios inválidos: 4
+Anúncios lidos: 65
+Anúncios válidos: 65
+Anúncios inválidos: 0
 Anúncios ausentes: 0
-Média de preço: 622065.4195652173
-Média de área: 96.3695652173913
-Média de cômodos: 3.5869565217391304
-Média de preço/m²: 6479.852298729938
-Maior preço: 5950000.0
-Menor preço: 175000.0
-Maior área: 623.0
-Menor área: 21.0
-Maior número de cômodos: 14
-Menor número de cômodos: 1
-Maior preço/m²: 25252.808988764045
-Menor preço/m²: 2430.5555555555557
+Média de preço: 275015.38
+Média de área: 73.88
+Média de cômodos: 3.35
+Média de preço/m²: 3875.57
+Maior preço: 300000.0
+Menor preço: 225000.0
+Maior área: 106.0
+Menor área: 30.0
+Maior número de cômodos: 4
+Menor número de cômodos: 3
+Maior preço/m²: 10000.00
+Menor preço/m²: 2783.02

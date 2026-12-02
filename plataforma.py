@@ -425,6 +425,6 @@ class Plataforma:
             arquivo.write(f"Menor área: {self.menor_area}\n")
             arquivo.write(f"Maior número de cômodos: {self.maior_comodos}\n")
             arquivo.write(f"Menor número de cômodos: {self.menor_comodos}\n")
-            arquivo.write(f"Maior preço/m²: {self.maior_m2}\n")
-            arquivo.write(f"Menor preço/m²: {self.menor_m2}\n")
+            arquivo.write(f"Maior preço/m²: {self.maior_m2:.2f}\n")
+            arquivo.write(f"Menor preço/m²: {self.menor_m2:.2f}\n")
         arquivo.close()

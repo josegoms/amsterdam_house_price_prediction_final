@@ -193,6 +193,7 @@ def menu(tabela, nivel=0):
 
             #Gerar relatório
             tabela.relatorio()
+            print("Relatório gerado com sucesso!")
 
         elif opcao == "0":
 
